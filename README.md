@@ -1,15 +1,15 @@
 # UZYNTRA CRM
 Private internal CRM and business development platform for UZYNTRA Security.
 
-This repository contains the development bootstrap. The app displays a status page while employee authentication and CRM modules await implementation.
+The app displays a development status page. Phase 2A adds the local Supabase and database security foundation. Employee sign-in and administrative screens are planned for Phase 2B.
 
 ## Stack
 
-The app uses Next.js App Router, strict TypeScript, Tailwind CSS, ESLint, and npm. Supabase PostgreSQL, Auth, and Row Level Security are planned for later phases. GitHub hosts the source. Vercel is the planned deployment platform.
+The app uses Next.js App Router, strict TypeScript, Tailwind CSS, ESLint, and npm. Local development uses Supabase PostgreSQL, Auth, and Row Level Security. GitHub hosts the source. Vercel is the planned deployment platform.
 
 ## Local development
 
-Use Node.js 20.9 or newer and npm. At the repository root, run:
+Use Node.js 22.18 or newer and npm. At the repository root, run:
 
 ```sh
 npm ci
@@ -25,10 +25,14 @@ Open http://localhost:3000. In Windows PowerShell, use `npm.cmd` if local execut
 | `npm run typecheck` | Generate route types and check TypeScript |
 | `npm run build` | Create the production build |
 | `npm start` | Serve the production build locally |
+| `npm test` | Check environment validation |
+| `npm run test:bundle` | Scan the built browser artifacts for privileged configuration |
+| `npm run test:db` | Run the local database security suite |
+| `npm run test:local` | Test signup denial and concurrent governance against the disposable local stack |
 
 ## Environment and security
 
-The bootstrap runs without environment values. When Supabase is introduced, copy `.env.example` to the ignored `.env.local` and use values for the approved development environment. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are browser-visible. Keep `SUPABASE_SERVICE_ROLE_KEY` in server-only code and protected environment configuration.
+The status page runs without environment values. For local Supabase operations, copy `.env.example` to the ignored `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the local API URL and publishable key. Store the local secret only under `SUPABASE_SECRET_KEY`. Privileged Auth uses a server-only module and a separate client. See the [local Supabase instructions](supabase/README.md).
 
 Keep real credentials, customer records, private documents, database dumps, and confidential security documentation out of this public repository. Future CRM access requires invitation-only authentication, server-side authorization, and PostgreSQL RLS. Use synthetic data for development and testing.
 
@@ -37,5 +41,6 @@ Keep real credentials, customer records, private documents, database dumps, and 
 - `src/app` contains the App Router routes, metadata, global Tailwind styles, and fallback views.
 - `src/components/layout` contains the shared page shell. `src/components/ui` is reserved for shared UI primitives.
 - `src/config` contains public site metadata.
-- `src/lib` reserves separate locations for Supabase, authentication, security, and validation.
+- `src/lib` contains browser and server Supabase factories and verified identity handling.
 - `src/types` is reserved for shared application types.
+- `supabase` contains local configuration, ordered migrations, and SQL authorization tests.
